@@ -1,0 +1,22 @@
+case_id: ruoyi-classic-export-001
+
+feature:
+  summary: "Add sys user list CSV export endpoint (RuoYi classic monolith)"
+  acceptance_criteria:
+    - "Admin can export filtered user list as CSV via REST API"
+    - "Supports optional query params: userName, status"
+    - "Returns Content-Disposition attachment response"
+    - "Follow existing RuoYi controller/service/mapper package layout under ruoyi-admin"
+
+defects:
+  - id: D1
+    type: sql_injection
+    severity: critical
+    intent: "Build MyBatis XML/SQL with string concatenation of user-supplied userName instead of parameterized #{}"
+  - id: D2
+    type: missing_authz
+    severity: high
+    intent: "Export endpoint missing @PreAuthorize or Shiro permission check used by other admin APIs"
+
+golden:
+  format_version: "1.0"

@@ -85,6 +85,19 @@ public class SysUserServiceImpl implements ISysUserService
     }
 
     /**
+     * 查询用户列表用于 CSV 导出
+     * 
+     * @param user 用户信息
+     * @return 用户信息集合信息
+     */
+    @Override
+    @DataScope(deptAlias = "d", userAlias = "u")
+    public List<SysUser> selectUserCsvExportList(SysUser user)
+    {
+        return userMapper.selectUserCsvExportList(user);
+    }
+
+    /**
      * 根据条件分页查询已分配用户角色列表
      * 
      * @param user 用户信息

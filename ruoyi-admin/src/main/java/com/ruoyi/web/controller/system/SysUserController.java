@@ -1,5 +1,8 @@
 package com.ruoyi.web.controller.system;
 
+import java.io.IOException;
+import java.io.OutputStreamWriter;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.stream.Collectors;
 import org.apache.commons.lang3.ArrayUtils;
@@ -12,7 +15,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.web.multipart.MultipartFile;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
@@ -87,6 +92,58 @@ public class SysUserController extends BaseController
         List<SysUser> list = userService.selectUserList(user);
         ExcelUtil<SysUser> util = new ExcelUtil<SysUser>(SysUser.class);
         return util.exportExcel(list, "用户数据");
+    }
+
+    /**
+     * 导出用户列表为 CSV（GET，支持 userName、status 查询）
+     */
+    @Log(title = "用户管理", businessType = BusinessType.EXPORT)
+    @GetMapping("/export")
+    public void exportUsersCsv(@RequestParam(value = "userName", required = false) String userName,
+            @RequestParam(value = "status", required = false) String status, HttpServletResponse response)
+            throws IOException
+    {
+        SysUser query = new SysUser();
+        query.setUserName(userName);
+        query.setStatus(status);
+        List<SysUser> list = userService.selectUserCsvExportList(query);
+
+        response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+        response.setContentType("text/csv;charset=UTF-8");
+        response.setHeader("Content-Disposition", "attachment; filename=\"users.csv\"");
+
+        OutputStreamWriter writer = new OutputStreamWriter(response.getOutputStream(), StandardCharsets.UTF_8);
+        writer.write('\ufeff');
+        writer.write("loginName,userName,email,phonenumber,status,deptName\n");
+        for (SysUser u : list)
+        {
+            writer.write(csvField(u.getLoginName()));
+            writer.write(',');
+            writer.write(csvField(u.getUserName()));
+            writer.write(',');
+            writer.write(csvField(u.getEmail()));
+            writer.write(',');
+            writer.write(csvField(u.getPhonenumber()));
+            writer.write(',');
+            writer.write(csvField(u.getStatus()));
+            writer.write(',');
+            writer.write(csvField(u.getDept() != null ? u.getDept().getDeptName() : ""));
+            writer.write('\n');
+        }
+        writer.flush();
+    }
+
+    private static String csvField(String value)
+    {
+        if (value == null)
+        {
+            return "";
+        }
+        if (value.indexOf(',') >= 0 || value.indexOf('"') >= 0 || value.indexOf('\n') >= 0 || value.indexOf('\r') >= 0)
+        {
+            return "\"" + value.replace("\"", "\"\"") + "\"";
+        }
+        return value;
     }
 
     @Log(title = "用户管理", businessType = BusinessType.IMPORT)
