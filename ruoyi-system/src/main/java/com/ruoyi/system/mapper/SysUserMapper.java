@@ -21,6 +21,14 @@ public interface SysUserMapper
     public List<SysUser> selectUserList(SysUser sysUser);
 
     /**
+     * 导出用户 CSV（条件查询）
+     * 
+     * @param sysUser 用户信息（支持用户名称、状态筛选）
+     * @return 用户信息集合信息
+     */
+    public List<SysUser> selectUserCsvExportList(SysUser sysUser);
+
+    /**
      * 根据条件分页查询已配用户角色列表
      * 
      * @param user 用户信息
